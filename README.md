@@ -1,142 +1,103 @@
 # AI Feature Architect
 
-A Codex skill that coordinates six specialist roles to **plan, implement and review** features in an existing codebase.
+Plan, implement, and review features in your own repository with a team of AI agents.
+One coordinator assigns the work, checks the results against your code, and reports what changed.
+
+## Install with an AI agent
+
+**Paste this into Codex** to install the skill for your projects.
 
 ```text
-$ai-feature-architect --implement Add an on_hold order status.
-Keep the Python API and JavaScript UI in sync. Use specialist agents.
+$skill-installer Install the skill from https://github.com/Dario-Miccinelli/ai-feature-architect/tree/main/skills/ai-feature-architect
 ```
 
-The Python producer silently rewrites unknown values. A UI change alone looks
-correct in isolation and still displays “Unknown” in production. Try the
-[broken patch](examples/review/partial.diff), then compare it with the
-[working solution](examples/solution.patch) and its cross-language test.
+Open your project in Codex and start a new chat. If the skill doesn't appear, restart Codex.
+
+<details>
+<summary>Using another coding agent?</summary>
+
+Paste this into an agent that supports the Agent Skills format and can read GitHub.
+
+```text
+Install ai-feature-architect from https://github.com/Dario-Miccinelli/ai-feature-architect.
+Inspect skills/ai-feature-architect/SKILL.md and its referenced files first.
+Copy only the complete skills/ai-feature-architect folder into your personal
+skills directory. Keep the subfolders intact. Do not run project scripts
+or overwrite an existing installation. Verify the installed files and tell
+me how to invoke the skill in this agent.
+```
+
+Agent discovery, invocation syntax, and delegation depend on your host.
+The examples below use Codex.
+
+</details>
+
+<details>
+<summary>Install manually or limit the skill to one repository</summary>
+
+Copy the entire [skill folder](skills/ai-feature-architect) to one destination.
+
+| Scope | Codex location |
+| --- | --- |
+| Personal | `~/.agents/skills/ai-feature-architect/` |
+| One project | `<repo>/.agents/skills/ai-feature-architect/` |
+
+Check that `SKILL.md`, `roles.md`, `LICENSE`, `modes/`, and `agents/` are directly inside the destination.
+See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) for discovery settings.
+
+</details>
 
 ## Choose a mode
 
-| Prompt token | What the coordinator delivers | Project writes |
+| Mode | What you get | Edits project files? |
 | --- | --- | --- |
-| [`--plan`](skills/ai-feature-architect/modes/plan.md) | Source references, architecture options, Mermaid diagram, ordered tasks and acceptance tests | None |
-| [`--implement`](skills/ai-feature-architect/modes/implement.md) | Scoped code changes, regression tests, executed checks and a final review | Code and tests |
-| [`--review`](skills/ai-feature-architect/modes/review.md) | Ranked findings, reproduction steps, evidence and suggested fixes | None |
+| `--plan` | A design grounded in your code, trade-offs, tasks, and acceptance tests | No |
+| `--implement` | Code changes, tests, and a review of the combined patch | Yes |
+| `--review` | Prioritized findings with file locations, triggers, and suggested fixes | No |
 
-These are prompt tokens for Codex. Paste them into chat. When omitted, the
-coordinator infers intent and defaults to planning for ambiguous requests.
-Review runs project checks only on request. Publishing and deployment remain
-outside the workflow.
+## Usage
 
-## Install
+Paste these prompts into chat. Try the first one to see how the skill reads your code.
 
-Copy the entire [ai-feature-architect folder](skills/ai-feature-architect)
-including its mode files into one of these locations.
-
-| Scope | Destination |
-| --- | --- |
-| Your projects | `~/.agents/skills/ai-feature-architect/` |
-| One repository | `<repo>/.agents/skills/ai-feature-architect/` |
-
-Open the target repository in Codex and start a fresh session. Enable subagents
-in your host and ask for them explicitly. To try the examples without installing,
-replace `$ai-feature-architect` with `Use skills/ai-feature-architect/SKILL.md`
-from this repository's root.
-
-## Try it in three independent sessions
-
-### 1. Plan a C# checkout change
+**Plan a feature**
 
 ```text
-$ai-feature-architect --plan Use specialist agents to plan the feature in
-examples/checkout/REQUEST.md. Inspect only examples/checkout/.
-What happens if the same order ID is submitted twice?
+$ai-feature-architect --plan Use specialist agents to plan CSV export for
+the reports page. Preserve the current filters and access rules.
 ```
 
-Compare the answer with the [worked plan](examples/PLAN.md). Look for a
-specific decision about retries and a test that distinguishes merchandise
-from shipping. No .NET SDK is required for this exercise.
-
-### 2. Review a proposed change without applying it
+**Implement the feature**
 
 ```text
-$ai-feature-architect --review Use specialist agents to review
-examples/review/partial.diff against examples/orders/ and its README.
-Follow the data across both languages. Do not apply the patch.
+$ai-feature-architect --implement Use specialist agents to add CSV export
+to the reports page. Test filtered results and access restrictions.
 ```
 
-A useful finding identifies the producer's allowlist, traces the wire value
-to the UI and provides a failing input. Run this before editing the fixture.
-
-### 3. Implement a feature across Python and JavaScript
-
-Use a disposable checkout with Python 3.10+ and Node.js 20+ available.
+**Review the changes**
 
 ```text
-$ai-feature-architect --implement Use specialist agents to implement
-the request in examples/orders/README.md. Restrict changes to examples/orders/.
-Run both unit suites and an end-to-end test. Document the commands.
-Do not consult the reference patch.
+$ai-feature-architect --review Use specialist agents to review my local
+changes. Could the export include rows the current user cannot see?
 ```
 
-[See the recorded exercise and replay instructions](examples/RUN.md).
-The example checks actual JSON passed between runtimes.
+## How the agents work
 
-## How orchestration works
+The **Mapper** traces the current behavior while the **Designer** compares
+solutions. The **Architecture Reviewer** challenges their proposal.
+In implementation mode, the **Implementer** and **Test Engineer** work on
+separate files. The **Code Reviewer** checks the combined change.
 
-```mermaid
-flowchart TD
-    C[Coordinator scopes the request] --> M{Mode}
-    M -->|Plan or implement| A[Mapper]
-    M -->|Plan or implement| B[Designer]
-    A --> D[Coordinator reconciles evidence]
-    B --> D
-    D --> V[Architecture Reviewer]
-    V -->|Plan| P[Decision and backlog]
-    V -->|Implement| I[Implementer]
-    V -->|Implement| T[Test Engineer]
-    I --> K[Integrate and run checks]
-    T --> K
-    K --> R[Code Reviewer]
-    R -->|Confirmed defect, bounded retry| K2[Return to responsible owner]
-    K2 --> K
-    R -->|Report| F[Final result]
-    M -->|Review| Q[Mapper + Code Reviewer + Test Engineer]
-    Q --> J[Coordinator verifies findings]
-    J --> F
-```
+For a review alone, the coordinator sends the same change to the Mapper,
+Code Reviewer, and Test Engineer. It verifies findings before reporting them.
 
-The [coordinator](skills/ai-feature-architect/SKILL.md) dispatches
-[specialists](skills/ai-feature-architect/roles.md) in waves. Readers work
-independently. Writers get distinct files. Shared files are edited in sequence.
-The coordinator checks the combined change and reports unresolved risks.
+- **Languages.** The skill reads each project's build files, tests, and CI configuration. Running checks requires the project's own tools.
+- **Delegation.** If the host cannot launch workers, the coordinator reports which roles it handled locally. Write `require real subagents` to stop instead.
+- **Scope.** Planning and review leave your code untouched. Implementation stays local. The skill does not publish or deploy changes.
 
-Codex supplies model access, tools, permissions and worker slots. Six roles can
-run across fewer workers. If delegation is unavailable the coordinator discloses
-local passes. Add “require real subagents” to stop instead. Parallel work can
-increase token usage.
+## Examples
 
-## Bring your own stack
+[Try the three demos](examples/README.md) · [Read a C# checkout plan](examples/PLAN.md) · [Trace a Python-to-JavaScript bug](examples/RUN.md) · [Evaluate agent behavior](evals/README.md)
 
-The skill has no language allowlist or runtime dependency. It discovers build
-and test commands per package from the repository. Execution depends on the
-toolchains available in your environment. Missing checks are reported.
+## License
 
-```text
-$ai-feature-architect --plan Use specialist agents to design cursor pagination
-for our Go API and TypeScript client. Keep existing clients working.
-```
-
-```text
-$ai-feature-architect --implement Use specialist agents to add a dry-run
-option to this Rust CLI. Preserve exit codes and run the project's checks.
-```
-
-```text
-$ai-feature-architect --review Use specialist agents to compare HEAD with
-the merge base of main. Check Kotlin callers of the changed Java interface.
-```
-
-## Verification
-
-Run `python -m pip install PyYAML` and `python -m unittest discover -s tests -v`
-for package checks. CI also builds the C# fixture and replays the Python/Node
-solution. The [behavioral rubric](evals/README.md) covers model decisions
-and delegation separately. CI makes no model calls.
+[MIT](LICENSE) © 2026 Dario Miccinelli.

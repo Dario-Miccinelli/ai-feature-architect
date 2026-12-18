@@ -11,6 +11,10 @@ PLAN = ROOT / "examples" / "PLAN.md"
 
 
 class PackageTests(unittest.TestCase):
+    def test_installed_license_matches_repository(self):
+        license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertEqual((SKILL / "LICENSE").read_text(encoding="utf-8"), license_text)
+
     def test_portable_modes(self):
         entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         links = dict(re.findall(r"\[(--[a-z]+)\]\(([^)]+)\)", entry))

@@ -1,5 +1,6 @@
 ---
 name: ai-feature-architect
+license: MIT
 description: Orchestrate specialist agents to plan a feature (--plan), implement and test it (--implement), or review a change (--review) across programming languages. Use for feature delivery and evidence-based change reviews, especially across package boundaries.
 ---
 

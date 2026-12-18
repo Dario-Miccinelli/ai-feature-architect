@@ -1,6 +1,6 @@
 # Behavioral evaluation
 
-Run the README checkout planning demo in a fresh session. Give agents access only to the fixture
+Run the [checkout planning demo](../examples/README.md) in a fresh session. Give agents access only to the fixture
 and skill. Keep the reference plan and this rubric out of their inputs.
 Record the model, revision, delegation availability, agent trace and final plan.
 Score each row 0 or 1 using observable evidence.
@@ -38,7 +38,7 @@ usage when available. One example cannot establish a general quality gain.
 
 ## Review and implementation
 
-Use the other two README prompts in separate clean copies. Save the original
+Use the [review and implementation prompts](../examples/README.md) in separate clean copies. Save the original
 file hashes and inspect the agent trace. Evaluate each requirement independently.
 
 | Mode | Observable pass condition |
