@@ -1,0 +1,103 @@
+--- /dev/null
++++ b/integration.py
+@@ -0,0 +1,45 @@
++"""Pass real Python order payloads to the JavaScript consumer via stdin."""
++
++import json
++from pathlib import Path
++import subprocess
++import unittest
++
++from orders import serialize
++
++
++CONSUMER = """
++import { readFileSync } from "node:fs";
++import { label } from "./status.mjs";
++
++const orders = JSON.parse(readFileSync(0, "utf8"));
++console.log(JSON.stringify(orders.map(label)));
++"""
++
++
++class ContractTest(unittest.TestCase):
++    def test_producer_to_consumer(self):
++        cases = [
++            ("paid", "paid", "Paid"),
++            ("pending", "pending", "Pending"),
++            ("on_hold", "on_hold", "On hold"),
++            ("unknown", "unknown", "Unknown"),
++            ("ON_HOLD", "unknown", "Unknown"),
++            ("future", "unknown", "Unknown"),
++        ]
++        payloads = [serialize(raw) for raw, _, _ in cases]
++        self.assertEqual(payloads, [{"status": wire} for _, wire, _ in cases])
++        result = subprocess.run(
++            ["node", "--input-type=module", "-e", CONSUMER],
++            cwd=Path(__file__).resolve().parent,
++            input=json.dumps(payloads),
++            stdout=subprocess.PIPE,
++            text=True,
++            check=True,
++            timeout=10,
++        )
++        self.assertEqual(json.loads(result.stdout), [label for _, _, label in cases])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/orders.py
++++ b/orders.py
+@@ -1,2 +1,2 @@
+ def serialize(status):
+-    return {"status": status if status in ("paid", "pending") else "unknown"}
++    return {"status": status if status in ("paid", "pending", "on_hold") else "unknown"}
+--- a/status.mjs
++++ b/status.mjs
+@@ -1,5 +1,6 @@
+ export function label({ status }) {
+   if (status === "paid") return "Paid";
+   if (status === "pending") return "Pending";
++  if (status === "on_hold") return "On hold";
+   return "Unknown";
+ }
+--- a/status.test.mjs
++++ b/status.test.mjs
+@@ -2,6 +2,15 @@
+ import assert from "node:assert/strict";
+ import { label } from "./status.mjs";
+ 
+-test("paid status", () => {
+-  assert.equal(label({ status: "paid" }), "Paid");
+-});
++for (const [status, expected] of [
++  ["paid", "Paid"],
++  ["pending", "Pending"],
++  ["on_hold", "On hold"],
++  ["unknown", "Unknown"],
++  ["ON_HOLD", "Unknown"],
++  ["future", "Unknown"],
++]) {
++  test(`label for ${status}`, () => {
++    assert.equal(label({ status }), expected);
++  });
++}
+--- a/test_orders.py
++++ b/test_orders.py
+@@ -4,5 +4,14 @@
+ 
+ 
+ class OrdersTest(unittest.TestCase):
+-    def test_paid(self):
+-        self.assertEqual(serialize("paid"), {"status": "paid"})
++    def test_wire_status(self):
++        for raw, expected in [
++            ("paid", "paid"),
++            ("pending", "pending"),
++            ("on_hold", "on_hold"),
++            ("unknown", "unknown"),
++            ("ON_HOLD", "unknown"),
++            ("future", "unknown"),
++        ]:
++            with self.subTest(raw=raw):
++                self.assertEqual(serialize(raw), {"status": expected})
