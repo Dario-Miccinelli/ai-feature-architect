@@ -14,7 +14,7 @@
    Distinguish tool failures, prior failures and regressions. Never weaken a
    test to obtain a pass.
 4. Give the Code Reviewer the original request, baseline, combined delta and
-   check outcomes. Use a reviewer who did not author the patch when possible.
+   check outcomes. Launch a fresh read-only reviewer who did not author the patch.
    Independently verify findings. Return confirmed defects to the owner, rerun
    affected checks and request another review. After two unsuccessful repair
    cycles or a repeated blocker, stop and report remaining work. Preserve edits.

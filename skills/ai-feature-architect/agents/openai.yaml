@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Feature Architect"
   short_description: "Plan, implement and review with specialist agents"
-  default_prompt: "Use $ai-feature-architect --plan with specialist agents to design a feature in this repository."
+  default_prompt: "Use $ai-feature-architect --plan to design a feature in this repository."

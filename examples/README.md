@@ -8,7 +8,7 @@ the implementation so that the original code is still available.
 ## 1. Plan a C# checkout change
 
 ```text
-$ai-feature-architect --plan Use specialist agents to plan the feature in
+$ai-feature-architect --plan Design the feature in
 examples/checkout/REQUEST.md. Inspect only examples/checkout/.
 What happens if the same order ID is submitted twice?
 ```
@@ -20,7 +20,7 @@ from shipping. No .NET SDK is required for this exercise.
 ## 2. Review a proposed change without applying it
 
 ```text
-$ai-feature-architect --review Use specialist agents to review
+$ai-feature-architect --review Check
 examples/review/partial.diff against examples/orders/ and its README.
 Follow the data across both languages. Do not apply the patch.
 ```
@@ -33,7 +33,7 @@ to the UI and provides a failing input. Run this before editing the fixture.
 Use a disposable checkout with Python 3.10+ and Node.js 20+ available.
 
 ```text
-$ai-feature-architect --implement Use specialist agents to implement
+$ai-feature-architect --implement Implement
 the request in examples/orders/README.md. Restrict changes to examples/orders/.
 Run both unit suites and an end-to-end test. Document the commands.
 Do not consult the reference patch.

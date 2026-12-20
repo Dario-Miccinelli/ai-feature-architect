@@ -11,6 +11,27 @@ PLAN = ROOT / "examples" / "PLAN.md"
 
 
 class PackageTests(unittest.TestCase):
+    def test_mode_assignments(self):
+        planning = {"Mapper", "Designer", "Architecture Reviewer"}
+        expected = {
+            "--plan": planning,
+            "--implement": planning | {"Implementer", "Test Engineer", "Code Reviewer"},
+            "--review": {"Mapper", "Code Reviewer", "Test Engineer"},
+        }
+        briefs = (SKILL / "roles.md").read_text(encoding="utf-8")
+        for role in expected["--implement"]:
+            self.assertEqual(briefs.count(f"| {role} |"), 1, role)
+
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        rows = [line.split("|") for line in entry.splitlines() if line.startswith("| [--")]
+        self.assertEqual(len(rows), len(expected))
+        for row in rows:
+            mode = row[1].split("]")[0].strip(" [")
+            stages = row[2].strip().removesuffix(" → coordinator adjudication")
+            roles = [role for stage in stages.split(" → ") for role in stage.split(" + ")]
+            self.assertCountEqual(roles, expected.pop(mode))
+        self.assertFalse(expected)
+
     def test_installed_license_matches_repository(self):
         license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
         self.assertEqual((SKILL / "LICENSE").read_text(encoding="utf-8"), license_text)

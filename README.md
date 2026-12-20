@@ -1,7 +1,7 @@
 # AI Feature Architect
 
 Plan, implement, and review features in your own repository with a team of AI agents.
-One coordinator assigns the work, checks the results against your code, and reports what changed.
+One coordinator launches a fresh subagent for each role, checks the results against your code, and reports what changed.
 
 ## Install with an AI agent
 
@@ -27,7 +27,7 @@ or overwrite an existing installation. Verify the installed files and tell
 me how to invoke the skill in this agent.
 ```
 
-Agent discovery, invocation syntax, and delegation depend on your host.
+Your host must support launching distinct subagents. Discovery and invocation syntax vary by host.
 The examples below use Codex.
 
 </details>
@@ -49,11 +49,14 @@ See the [Codex skills guide](https://learn.chatgpt.com/docs/build-skills) for di
 
 ## Choose a mode
 
-| Mode | What you get | Edits project files? |
-| --- | --- | --- |
-| `--plan` | A design grounded in your code, trade-offs, tasks, and acceptance tests | No |
-| `--implement` | Code changes, tests, and a review of the combined patch | Yes |
-| `--review` | Prioritized findings with file locations, triggers, and suggested fixes | No |
+| Mode | Distinct subagents | What you get | Edits project files? |
+| --- | ---: | --- | --- |
+| `--plan` | 3 | A design grounded in your code, trade-offs, tasks, and acceptance tests | No |
+| `--implement` | 6 | Code changes, tests, and a review of the combined patch | Yes |
+| `--review` | 3 | Prioritized findings with file locations, triggers, and suggested fixes | No |
+
+These counts exclude the coordinator. Every role gets its own agent automatically.
+Agents can run in waves when the host limits parallel work.
 
 ## Usage
 
@@ -62,22 +65,22 @@ Paste these prompts into chat. Try the first one to see how the skill reads your
 **Plan a feature**
 
 ```text
-$ai-feature-architect --plan Use specialist agents to plan CSV export for
-the reports page. Preserve the current filters and access rules.
+$ai-feature-architect --plan Add CSV export to the reports page.
+Preserve the current filters and access rules.
 ```
 
 **Implement the feature**
 
 ```text
-$ai-feature-architect --implement Use specialist agents to add CSV export
-to the reports page. Test filtered results and access restrictions.
+$ai-feature-architect --implement Add CSV export to the reports page.
+Test filtered results and access restrictions.
 ```
 
 **Review the changes**
 
 ```text
-$ai-feature-architect --review Use specialist agents to review my local
-changes. Could the export include rows the current user cannot see?
+$ai-feature-architect --review Check my local changes. Could the export
+include rows the current user cannot see?
 ```
 
 ## How the agents work
@@ -91,7 +94,7 @@ For a review alone, the coordinator sends the same change to the Mapper,
 Code Reviewer, and Test Engineer. It verifies findings before reporting them.
 
 - **Languages.** The skill reads each project's build files, tests, and CI configuration. Running checks requires the project's own tools.
-- **Delegation.** If the host cannot launch workers, the coordinator reports which roles it handled locally. Write `require real subagents` to stop instead.
+- **Delegation.** Each run reports the actual agents and their contributions. If any role cannot get a distinct worker, the run stops and lists the missing roles and any partial edits.
 - **Scope.** Planning and review leave your code untouched. Implementation stays local. The skill does not publish or deploy changes.
 
 ## Examples

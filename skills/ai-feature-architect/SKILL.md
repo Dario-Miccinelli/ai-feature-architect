@@ -1,7 +1,7 @@
 ---
 name: ai-feature-architect
 license: MIT
-description: Orchestrate specialist agents to plan a feature (--plan), implement and test it (--implement), or review a change (--review) across programming languages. Use for feature delivery and evidence-based change reviews, especially across package boundaries.
+description: Plan a feature (--plan), implement and test it (--implement), or review a change (--review) across programming languages. Each mode requires a fresh, distinct subagent for every specialist role. Use for feature delivery and evidence-based change reviews.
 ---
 
 # AI Feature Architect
@@ -28,6 +28,32 @@ Allow a requested report file in read-only modes. A review may run safe checks
 when explicitly requested. Do not silently switch modes, commit, push, publish,
 deploy or change external state. Respect applicable host permissions.
 
+## Require a separate agent for every role
+
+Every invocation requires real delegation by default. Launch a new subagent
+through the host's delegation tool for each role in the selected sequence.
+The user need not ask for agents separately. You are the coordinator only.
+Never perform a specialist pass yourself, simulate an agent, reuse an agent
+from an earlier invocation, or assign two roles to one worker.
+
+Before starting, check delegation support, authorization and known session
+limits. A complete run needs 3 distinct workers for plan, 6 for implement
+or 3 for review, excluding you. Concurrency may be lower. Run smaller waves
+or serialize work with fresh workers. Release finished slots when supported.
+If the host cannot provide enough distinct workers over the run, stop before
+editing and explain the limitation.
+
+Track each role's actual worker ID or unique host handle, result and status.
+Verify distinct identities against the launch results. A role label alone is
+insufficient. Send follow-ups only to the same worker for its original role.
+If a worker fails, confirm that it has stopped and inspect any partial edits
+before one fresh replacement attempt for that role.
+
+If a required launch, identity check or result remains unavailable, stop
+dependent work. Pause any active writers, preserve edits and report the run
+as blocked with missing roles and any changes already made. Never substitute
+a local pass or claim completion with a missing role.
+
 ## Establish a shared baseline
 
 - Identify root, target packages, applicable repository instructions, requested
@@ -46,8 +72,8 @@ deploy or change external state. Respect applicable host permissions.
 
 ## Orchestrate
 
-1. Use real subagents when authorized and supported. Dispatch roles joined by
-   a plus sign independently in parallel when capacity permits. Wait at each arrow.
+1. Dispatch roles joined by a plus sign in parallel when capacity permits.
+   Wait for all results at each arrow.
    Send each worker its brief, mode, target, snapshot, constraints, relevant
    evidence, permitted paths and completion criteria. Prohibit further
    delegation. Give only the context necessary for independent checks.
@@ -56,10 +82,9 @@ deploy or change external state. Respect applicable host permissions.
    Integrate isolated patches explicitly and inspect the combined result before
    testing. Stop on unexpected conflicting edits.
 3. Reconcile claims against source and observed checks. Record material dissent
-   and open risks. Reassign failed work once or complete it locally. With limited
-   slots, schedule in waves. If delegation is unavailable, perform the same passes
-   locally and disclose that independent review was unavailable. If real
-   delegation is mandatory and unavailable, report the blocker.
-4. Return the mode-specific result, actual agent contributions, local passes,
-   checks run or skipped and remaining uncertainties. Never claim a worker ran
-   or a check passed without evidence. Distinguish proposals from existing code.
+   and open risks. Confirm every required role returned a result from a distinct
+   worker before marking the run complete.
+4. Return the mode-specific result, checks run or skipped and open questions.
+   Include a compact roster with each role, distinct host handle and contribution
+   or blocker, including replacements. Keep private session identifiers out of
+   public artifacts. Distinguish proposals from existing code.

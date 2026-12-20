@@ -1,7 +1,7 @@
 # Plan
 
-Inspect only. Do not execute project code. Dispatch Mapper and Designer in
-parallel. Verify their references and draft a candidate with explicit invariants.
+Inspect only. Do not execute project code. Dispatch Mapper and Designer
+independently. Verify their references and draft a candidate with explicit invariants.
 Give the Architecture Reviewer that candidate and the original requirements.
 Resolve disagreements against source. Mark unresolved product choices.
 
